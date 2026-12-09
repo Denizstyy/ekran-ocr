@@ -17,11 +17,16 @@ from dataclasses import dataclass
 from PIL import Image
 
 from i18n import t
+from platform_info import is_wayland
 
 try:
     import mss
 except ImportError:  # requirements.txt kurulmamışsa anlaşılır hata ver
     mss = None
+
+
+class CaptureError(RuntimeError):
+    """Ekran görüntüsü alınamadı (ör. Wayland portalı izin vermedi)."""
 
 
 def _require_mss() -> None:
@@ -109,7 +114,14 @@ def grab_region(region: Region) -> Image.Image:
 
 
 def grab_virtual_screen() -> tuple[Image.Image, Region]:
-    """Tüm sanal ekranın anlık görüntüsü ve sınırları."""
+    """Tüm sanal ekranın anlık görüntüsü ve sınırları.
+
+    Wayland'de görüntü portal'dan gelir; piksel boyutu mantıksal ekran boyutundan
+    farklı olabilir (ölçekleme), crop_from_snapshot bu oranı uygular."""
+    if is_wayland():
+        from wayland_capture import grab_screen_portal, logical_screen
+
+        return grab_screen_portal(), logical_screen()
     screen = get_virtual_screen()
     return grab_region(screen), screen
 

@@ -18,12 +18,15 @@ from PIL import Image
 import capture
 from clipboard import copy_with_pyperclip
 from i18n import t
+from platform_info import is_wayland
 from ocr import DEFAULT_LANG, OCRError, extract_text
 from overlay import RegionSelector
 from preprocess import PreprocessOptions, preprocess
 from text_cleaner import clean_text
 
-__all__ = ["Settings", "OCRError", "select_and_capture", "image_to_text", "deliver_text", "notify"]
+CaptureError = capture.CaptureError
+
+__all__ = ["Settings", "OCRError", "CaptureError", "select_and_capture", "image_to_text", "deliver_text", "notify"]
 
 
 @dataclass
@@ -39,7 +42,11 @@ class Settings:
 
 
 def select_and_capture(live: bool = False) -> Image.Image | None:
-    """Kullanıcıya bölge seçtirir ve görüntüyü bellekte döndürür; iptalde None."""
+    """Kullanıcıya bölge seçtirir ve görüntüyü bellekte döndürür; iptalde None.
+    Ekran alınamazsa capture.CaptureError fırlatır."""
+    if live and is_wayland():
+        print(t("capture.wayland_no_live"), file=sys.stderr)
+        live = False
     if live:
         screen = capture.get_virtual_screen()
         region = RegionSelector(screen).select()

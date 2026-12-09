@@ -24,7 +24,7 @@ import i18n
 import pipeline
 from hotkey import HotkeyError, create_hotkey, parse_combo
 from i18n import t
-from pipeline import OCRError, Settings
+from pipeline import CaptureError, OCRError, Settings
 from platform_info import is_gnome, is_wayland
 
 HISTORY_SIZE = 5
@@ -131,7 +131,13 @@ class CaptureWorker(threading.Thread):
             self._capture_pending = False
             self._phase = "selecting"
 
-        image = pipeline.select_and_capture(live=self.settings.live)
+        try:
+            image = pipeline.select_and_capture(live=self.settings.live)
+        except CaptureError as exc:
+            self._set_phase("notifying")
+            pipeline.show_status_safe(title=t("capture.failed.title"), message=str(exc), kind="error",
+                                      timeout_ms=8000, interrupt=self._interrupt)
+            return
         if image is None:
             return  # kullanıcı iptal etti
 

@@ -80,6 +80,31 @@ STRINGS: dict[str, dict[str, str]] = {
         "tr": "'mss' kütüphanesi bulunamadı. Kurulum: pip install -r requirements.txt",
         "en": "The 'mss' library was not found. Install with: pip install -r requirements.txt",
     },
+    "capture.failed.title": {"tr": "Ekran görüntüsü alınamadı", "en": "Could not take a screenshot"},
+    "capture.portal_denied": {
+        "tr": "Ekran görüntüsü izni yok. Bir kez çalıştırın: python main.py --install-gnome-shortcut",
+        "en": "No screenshot permission. Run once: python main.py --install-gnome-shortcut",
+    },
+    "capture.not_set_up": {
+        "tr": "Uygulama GNOME'a tanıtılamadı ({error}). Bir kez çalıştırın: python main.py --install-gnome-shortcut",
+        "en": "Could not register the app with GNOME ({error}). Run once: python main.py --install-gnome-shortcut",
+    },
+    "capture.portal_failed": {
+        "tr": "Ekran görüntüsü alınamadı ({error}). İzin için bir kez çalıştırın: python main.py --install-gnome-shortcut",
+        "en": "Could not take a screenshot ({error}). To grant permission, run once: python main.py --install-gnome-shortcut",
+    },
+    "capture.portal_timeout": {
+        "tr": "Ekran görüntüsü servisi yanıt vermedi (xdg-desktop-portal çalışıyor mu?).",
+        "en": "The screenshot service did not respond (is xdg-desktop-portal running?).",
+    },
+    "capture.no_gi": {
+        "tr": "Wayland için python3-gi gerekli: sudo apt install python3-gi; venv'i --system-site-packages ile oluşturun.",
+        "en": "python3-gi is required on Wayland: sudo apt install python3-gi; create the venv with --system-site-packages.",
+    },
+    "capture.wayland_no_live": {
+        "tr": "Uyarı: Wayland'de --live desteklenmiyor, dondurulmuş görüntü kullanılıyor.",
+        "en": "Warning: --live is not supported on Wayland, using a frozen screenshot.",
+    },
     "capture.empty_region": {"tr": "Boş bölge yakalanamaz: {region}", "en": "Cannot capture an empty region: {region}"},
     "capture.off_screen": {"tr": "Bölge ekran dışında: {region}", "en": "Region is off screen: {region}"},
     # --- pano
@@ -121,15 +146,15 @@ STRINGS: dict[str, dict[str, str]] = {
         "en": "Start a selection in the running app (runs once if it is not running); the Wayland shortcut calls this",
     },
     "cli.install_gnome": {
-        "tr": "GNOME'a --hotkey kısayolunu ekle (Wayland için) ve çık",
-        "en": "Add the --hotkey shortcut to GNOME (for Wayland) and exit",
+        "tr": "GNOME'a --hotkey kısayolunu ekle, ekran görüntüsü izni ver (Wayland için) ve çık",
+        "en": "Add the --hotkey shortcut to GNOME and grant screenshot permission (for Wayland), then exit",
     },
     "cli.uninstall_gnome": {"tr": "GNOME kısayolunu kaldır ve çık", "en": "Remove the GNOME shortcut and exit"},
     "gnome.installed": {
-        "tr": "GNOME kısayolu kuruldu: {combo}. Uygulamayı tepsi modunda başlatıp kısayola basabilirsiniz.",
-        "en": "GNOME shortcut installed: {combo}. Start the app in tray mode and press the shortcut.",
+        "tr": "GNOME kısayolu kuruldu: {combo}. Ekran görüntüsü izni verildi. Uygulamayı tepsi modunda başlatıp kısayola basabilirsiniz.",
+        "en": "GNOME shortcut installed: {combo}. Screenshot permission granted. Start the app in tray mode and press the shortcut.",
     },
-    "gnome.removed": {"tr": "GNOME kısayolu kaldırıldı.", "en": "GNOME shortcut removed."},
+    "gnome.removed": {"tr": "GNOME kısayolu ve ekran görüntüsü izni kaldırıldı.", "en": "GNOME shortcut and screenshot permission removed."},
     "gnome.failed": {"tr": "GNOME kısayolu değiştirilemedi: {error}", "en": "Could not change the GNOME shortcut: {error}"},
     "gnome.reminder.title": {"tr": "Kısayol kurulu değil", "en": "Shortcut not installed"},
     "gnome.reminder.msg": {
@@ -158,6 +183,7 @@ STRINGS: dict[str, dict[str, str]] = {
     "cli.saved": {"tr": "Kaydedildi: {path}", "en": "Saved: {path}"},
     "cli.ocr_error": {"tr": "OCR hatası: {error}", "en": "OCR error: {error}"},
     "cli.no_text": {"tr": "Seçilen alanda metin bulunamadı.", "en": "No text found in the selected area."},
+    "cli.capture_error": {"tr": "Ekran görüntüsü alınamadı: {error}", "en": "Could not take a screenshot: {error}"},
     "cli.bad_hotkey": {"tr": "Geçersiz kısayol: {error}", "en": "Invalid hotkey: {error}"},
     "cli.no_pystray": {"tr": "pystray kurulu değil: pip install -r requirements.txt", "en": "pystray is not installed: pip install -r requirements.txt"},
 }

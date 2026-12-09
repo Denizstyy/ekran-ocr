@@ -16,17 +16,17 @@ Varsayılan: sistem tepsisinde arka planda çalışır (global kısayol + menü)
 from __future__ import annotations
 
 import argparse
-import subprocess
 import sys
 import time
 
+import app_identity
 import capture
 import gnome_shortcut
 import i18n
 import pipeline
 from i18n import t
 from ocr import DEFAULT_LANG
-from pipeline import OCRError, Settings
+from pipeline import CaptureError, OCRError, Settings
 from trigger import send_trigger
 
 UI_LANG_CHOICES = ("auto", *i18n.SUPPORTED)
@@ -84,7 +84,12 @@ def run_once(args: argparse.Namespace, s: Settings) -> int:
     if args.delay > 0:
         time.sleep(args.delay)
 
-    image = pipeline.select_and_capture(live=s.live)
+    try:
+        image = pipeline.select_and_capture(live=s.live)
+    except CaptureError as exc:
+        print(t("cli.capture_error", error=exc), file=sys.stderr)
+        pipeline.notify(s, title=t("capture.failed.title"), message=str(exc), kind="error", timeout_ms=8000)
+        return 5
     if image is None:
         print(t("cli.cancelled"), file=sys.stderr)
         return 1
@@ -125,16 +130,21 @@ def manage_gnome_shortcut(args: argparse.Namespace) -> int:
     try:
         if args.uninstall_gnome_shortcut:
             gnome_shortcut.uninstall()
+            app_identity.revoke_screenshot_permission()
+            app_identity.remove_desktop_file()
             print(t("gnome.removed"), file=sys.stderr)
             return 0
         combo = parse_combo(args.hotkey)
         gnome_shortcut.install(combo)
+        # Tepsi uygulaması GNOME'un izin penceresini açamaz (odakta değil); izni burada ver
+        app_identity.install_desktop_file()
+        app_identity.grant_screenshot_permission()
         print(t("gnome.installed", combo=combo), file=sys.stderr)
         return 0
     except HotkeyError as exc:
         print(t("cli.bad_hotkey", error=exc), file=sys.stderr)
         return 2
-    except (OSError, subprocess.CalledProcessError) as exc:
+    except Exception as exc:  # gsettings/D-Bus hataları (OSError, CalledProcessError, GLib.Error)
         print(t("gnome.failed", error=exc), file=sys.stderr)
         return 6
 
