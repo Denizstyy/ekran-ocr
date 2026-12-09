@@ -3,6 +3,8 @@
 - Windows: Win32 RegisterHotKey (ek bağımlılık yok; kombinasyon diğer uygulamalara
   iletilmez, başka bir program aynı kısayolu almışsa anlaşılır hata verir)
 - Linux (X11): pynput ile klavye dinleme (root gerekmez; Wayland'de çalışmaz)
+- Linux (Wayland): trigger.SocketTrigger; kısayolu masaüstü tanımlar ve
+  `main.py --trigger` komutu bu sokete yazar (bkz. gnome_shortcut.py)
 
 Kullanım:
     hk = create_hotkey("ctrl+shift+x", callback)
@@ -21,6 +23,7 @@ from dataclasses import dataclass
 from typing import Callable
 
 from i18n import t
+from platform_info import is_wayland
 
 MODIFIERS = {"ctrl", "shift", "alt", "win"}
 _MOD_ALIASES = {"control": "ctrl", "ctl": "ctrl", "option": "alt", "super": "win", "cmd": "win", "meta": "win"}
@@ -206,4 +209,8 @@ def create_hotkey(combo: str | Combo, callback: Callable[[], None]):
     combo = parse_combo(combo) if isinstance(combo, str) else combo
     if sys.platform == "win32":
         return WindowsHotkey(combo, callback)
+    if is_wayland():
+        from trigger import SocketTrigger  # döngüsel içe aktarmayı önlemek için burada
+
+        return SocketTrigger(combo, callback)
     return PynputHotkey(combo, callback)

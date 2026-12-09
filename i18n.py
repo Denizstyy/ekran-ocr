@@ -106,6 +106,8 @@ STRINGS: dict[str, dict[str, str]] = {
         "tr": "Klavye dinleyicisi başlatılamadı: {error} (Linux'ta X11 oturumu gerekir)",
         "en": "Could not start the keyboard listener: {error} (Linux needs an X11 session)",
     },
+    "trigger.already_running": {"tr": "Ekran OCR zaten çalışıyor.", "en": "Ekran OCR is already running."},
+    "trigger.bind_failed": {"tr": "Tetik soketi açılamadı: {error}", "en": "Could not open the trigger socket: {error}"},
     "hotkey.handler_error": {"tr": "Kısayol işleyicisinde hata: {error}", "en": "Error in hotkey handler: {error}"},
     # --- komut satırı
     "cli.description": {
