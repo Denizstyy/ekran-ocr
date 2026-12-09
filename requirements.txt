@@ -1,0 +1,17 @@
+# Ekran yakalama
+mss>=9.0
+Pillow>=10.0
+
+# OCR (Tesseract programı ayrıca kurulmalı, README'ye bakın)
+pytesseract>=0.3.10
+
+# Pano
+pyperclip>=1.8
+
+# Sistem tepsisi
+pystray>=0.19
+
+# Global kısayol: Windows'ta yerel API kullanılır, pynput gerekmez
+pynput>=1.7; sys_platform != "win32"
+
+# Not: tkinter Python ile gelir. Linux'ta ayrıca sistem paketleri gerekir (README).
