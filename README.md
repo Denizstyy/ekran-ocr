@@ -11,7 +11,12 @@ ekran-ocr/
 ├── main.py           # Giriş noktası: tepsi modu (varsayılan) veya --once
 ├── i18n.py           # Arayüz metinleri (Türkçe / English)
 ├── tray_app.py       # pystray simgesi/menüsü, geçmiş, worker iş parçacığı
-├── hotkey.py         # Global kısayol (Windows: RegisterHotKey, Linux: pynput)
+├── hotkey.py         # Global kısayol (Windows: RegisterHotKey, Linux X11: pynput, Wayland: trigger.py)
+├── trigger.py        # Wayland: `--trigger` ile tetiklenen Unix soketi
+├── gnome_shortcut.py # Wayland: GNOME özel kısayolunu kurar/kaldırır
+├── app_identity.py   # Wayland: sabit uygulama kimliği ve ekran görüntüsü izni
+├── wayland_capture.py# Wayland: xdg-desktop-portal ile ekran görüntüsü
+├── platform_info.py  # Wayland / GNOME algılama
 ├── pipeline.py       # Yakala -> OCR -> temizle -> panoya kopyala akışı
 ├── capture.py        # mss ile yakalama, Region, DPI ayarı
 ├── overlay.py        # tkinter tam ekran seçim overlay'i
@@ -21,6 +26,8 @@ ekran-ocr/
 ├── clipboard.py      # pyperclip + tkinter yedeği
 ├── status_window.py  # Sağ altta kendiliğinden kapanan durum penceresi
 ├── site/             # Tanıtım sitesi (Vercel)
+├── tests/            # pytest testleri
+├── requirements-dev.txt
 └── requirements.txt
 ```
 
@@ -35,7 +42,7 @@ ekran-ocr/
 - **Linux (Debian/Ubuntu):**
   ```bash
   sudo apt install tesseract-ocr tesseract-ocr-tur tesseract-ocr-eng \
-                   python3-tk xclip python3-gi gir1.2-ayatanaappindicator3-0.1
+                   python3-tk python3-evdev xclip wl-clipboard python3-gi gir1.2-ayatanaappindicator3-0.1
   ```
 
 ### 2. Python paketleri
@@ -72,5 +79,19 @@ Windows'ta simgeye sol tıklamak da seçimi başlatır.
 ## Platform notları
 
 - **Windows:** DPI ölçeklemesi ve çoklu monitör desteklenir. Kısayol başka bir program tarafından kullanılıyorsa bildirim çıkar; bu durumda `--hotkey` ile başka bir kısayol seçin.
-- **Linux:** X11 oturumu gerekir. Wayland'de ekran yakalama da global kısayol da çalışmaz; giriş ekranında "Xorg" oturumunu seçin. GNOME'da tepsi simgesinin görünmesi için "AppIndicator" eklentisi gerekir.
+- **Linux (X11):** Ek ayar gerekmez. GNOME'da tepsi simgesinin görünmesi için "AppIndicator" eklentisi gerekir (Ubuntu'da hazır gelir).
+- **Linux (Wayland, GNOME):** Wayland uygulamaların tüm klavyeyi dinlemesine ve ekranı doğrudan okumasına izin vermez. Bu yüzden bir kez şu komutu çalıştırın:
+  ```bash
+  .venv/bin/python main.py --install-gnome-shortcut      # farklı kısayol: --hotkey ctrl+alt+t
+  ```
+  Bu komut GNOME'a (Ayarlar → Klavye → Özel Kısayollar) `main.py --trigger` çalıştıran bir kısayol ekler, uygulamayı menüye `Ekran OCR` olarak kaydeder (`~/.local/share/applications/io.github.denizstyy.EkranOCR.desktop`) ve ona ekran görüntüsü izni verir. Tepsi uygulaması penceresiz çalıştığı için GNOME'un izin penceresini kendisi açamaz; izin bu yüzden kurulumda verilir. Geri almak için: `.venv/bin/python main.py --uninstall-gnome-shortcut`.
+  Ardından uygulamayı her zamanki gibi başlatın (`.venv/bin/python main.py`); kısayol, açık olan uygulamada seçimi başlatır, uygulama kapalıysa tek seferlik çalışır. Wayland'de `--live` desteklenmez (dondurulmuş görüntü kullanılır).
+- **Linux (Wayland, diğer masaüstleri):** Masaüstünüzün klavye ayarlarında `<venv python> <proje>/main.py --trigger` komutuna bir kısayol atayın. Ekran görüntüsü xdg-desktop-portal üzerinden alınır; masaüstünüz izin sorabilir.
 - **macOS:** Tepsi modu desteklenmez (tkinter ana iş parçacığı kısıtı). `--once` modu çalışabilir.
+
+## Geliştirme
+
+```bash
+.venv/bin/pip install -r requirements-dev.txt
+.venv/bin/python -m pytest
+```

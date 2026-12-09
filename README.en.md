@@ -11,7 +11,12 @@ ekran-ocr/
 ├── main.py           # Entry point: tray mode (default) or --once
 ├── i18n.py           # Interface strings (Türkçe / English)
 ├── tray_app.py       # pystray icon/menu, history, worker thread
-├── hotkey.py         # Global hotkey (Windows: RegisterHotKey, Linux: pynput)
+├── hotkey.py         # Global hotkey (Windows: RegisterHotKey, Linux X11: pynput, Wayland: trigger.py)
+├── trigger.py        # Wayland: Unix socket poked by `--trigger`
+├── gnome_shortcut.py # Wayland: installs/removes the GNOME custom shortcut
+├── app_identity.py   # Wayland: fixed app identity and screenshot permission
+├── wayland_capture.py# Wayland: screenshots through xdg-desktop-portal
+├── platform_info.py  # Wayland / GNOME detection
 ├── pipeline.py       # Capture -> OCR -> clean -> copy to clipboard
 ├── capture.py        # Screen capture with mss, Region, DPI awareness
 ├── overlay.py        # Full-screen tkinter selection overlay
@@ -21,6 +26,8 @@ ekran-ocr/
 ├── clipboard.py      # pyperclip with a tkinter fallback
 ├── status_window.py  # Self-closing status window in the bottom-right corner
 ├── site/             # Project website (Vercel)
+├── tests/            # pytest tests
+├── requirements-dev.txt
 └── requirements.txt
 ```
 
@@ -35,7 +42,7 @@ ekran-ocr/
 - **Linux (Debian/Ubuntu):**
   ```bash
   sudo apt install tesseract-ocr tesseract-ocr-tur tesseract-ocr-eng \
-                   python3-tk xclip python3-gi gir1.2-ayatanaappindicator3-0.1
+                   python3-tk python3-evdev xclip wl-clipboard python3-gi gir1.2-ayatanaappindicator3-0.1
   ```
 
 ### 2. Python packages
@@ -73,5 +80,19 @@ On Windows, left-clicking the icon also starts a selection.
 ## Platform notes
 
 - **Windows:** DPI scaling and multiple monitors are supported. If another program already uses the hotkey, a notification appears; pick another one with `--hotkey`.
-- **Linux:** Requires an X11 session. On Wayland, neither screen capture nor the global hotkey works; choose the "Xorg" session at the login screen. On GNOME, the tray icon needs the "AppIndicator" extension.
+- **Linux (X11):** No extra setup. On GNOME, the tray icon needs the "AppIndicator" extension (bundled with Ubuntu).
+- **Linux (Wayland, GNOME):** Wayland does not let apps listen to the whole keyboard or read the screen directly. Run this once:
+  ```bash
+  .venv/bin/python main.py --install-gnome-shortcut      # different shortcut: --hotkey ctrl+alt+t
+  ```
+  It adds a GNOME shortcut (Settings → Keyboard → Custom Shortcuts) that runs `main.py --trigger`, registers the app in the menu as `Ekran OCR` (`~/.local/share/applications/io.github.denizstyy.EkranOCR.desktop`) and grants it screenshot permission. The tray app has no window, so it cannot show GNOME's permission dialog itself; that is why the permission is granted during setup. To undo: `.venv/bin/python main.py --uninstall-gnome-shortcut`.
+  Then start the app as usual (`.venv/bin/python main.py`); the shortcut starts a selection in the running app, or runs once if it is not running. `--live` is not supported on Wayland (a frozen screenshot is used).
+- **Linux (Wayland, other desktops):** In your desktop's keyboard settings, bind a shortcut to `<venv python> <project>/main.py --trigger`. Screenshots go through xdg-desktop-portal; your desktop may ask for permission.
 - **macOS:** Tray mode is not supported (tkinter main-thread limitation). `--once` mode may work.
+
+## Development
+
+```bash
+.venv/bin/pip install -r requirements-dev.txt
+.venv/bin/python -m pytest
+```
