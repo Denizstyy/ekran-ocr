@@ -14,6 +14,8 @@ from pathlib import Path
 
 from PIL import Image
 
+from i18n import t
+
 try:
     import pytesseract
 except ImportError:
@@ -50,15 +52,12 @@ def _configure_tesseract_cmd() -> None:
 
 def _ensure_ready() -> None:
     if pytesseract is None:
-        raise OCRError("pytesseract kurulu değil: pip install -r requirements.txt")
+        raise OCRError(t("ocr.no_pytesseract"))
     _configure_tesseract_cmd()
     try:
         pytesseract.get_tesseract_version()
     except pytesseract.TesseractNotFoundError:
-        raise OCRError(
-            "Tesseract bulunamadı. Kurun ve PATH'e ekleyin ya da TESSERACT_CMD "
-            "ortam değişkenine tesseract yolunu yazın."
-        ) from None
+        raise OCRError(t("ocr.not_found")) from None
 
 
 def resolve_languages(lang: str) -> str:
@@ -69,13 +68,9 @@ def resolve_languages(lang: str) -> str:
     usable = [code for code in requested if code in available]
     missing = [code for code in requested if code not in available]
     if not usable:
-        raise OCRError(
-            f"Dil paketleri kurulu değil: {', '.join(missing)}. "
-            "Linux: sudo apt install tesseract-ocr-tur tesseract-ocr-eng | "
-            "Windows: kurulumda 'Turkish' dil paketini seçin."
-        )
+        raise OCRError(t("ocr.lang_missing", langs=", ".join(missing)))
     if missing:
-        print(f"Uyarı: kurulu olmayan diller atlandı: {', '.join(missing)}", file=sys.stderr)
+        print(t("ocr.lang_skipped", langs=", ".join(missing)), file=sys.stderr)
     return "+".join(usable)
 
 
@@ -90,4 +85,4 @@ def extract_text(image: Image.Image, lang: str = DEFAULT_LANG, psm: int = 3) -> 
     try:
         return pytesseract.image_to_string(image, lang=langs, config=config)
     except pytesseract.TesseractError as exc:
-        raise OCRError(f"Tesseract hatası: {exc}") from exc
+        raise OCRError(t("ocr.tesseract_error", error=exc)) from exc

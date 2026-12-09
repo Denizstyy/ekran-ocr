@@ -16,6 +16,8 @@ from dataclasses import dataclass
 
 from PIL import Image
 
+from i18n import t
+
 try:
     import mss
 except ImportError:  # requirements.txt kurulmamışsa anlaşılır hata ver
@@ -24,7 +26,7 @@ except ImportError:  # requirements.txt kurulmamışsa anlaşılır hata ver
 
 def _require_mss() -> None:
     if mss is None:
-        raise RuntimeError("'mss' kütüphanesi bulunamadı. Kurulum: pip install -r requirements.txt")
+        raise RuntimeError(t("capture.no_mss"))
 
 
 @dataclass(frozen=True)
@@ -99,7 +101,7 @@ def grab_region(region: Region) -> Image.Image:
     """Ekranın verilen bölgesini canlı olarak yakalar ve RGB PIL.Image döndürür."""
     _require_mss()
     if region.is_empty:
-        raise ValueError(f"Boş bölge yakalanamaz: {region}")
+        raise ValueError(t("capture.empty_region", region=region))
     with mss.mss() as sct:
         shot = sct.grab(region.as_mss())
         # mss ham veriyi BGRA verir; PIL'e RGB olarak çeviriyoruz
@@ -120,7 +122,7 @@ def crop_from_snapshot(snapshot: Image.Image, snapshot_origin: Region, region: R
     oran otomatik uygulanır. Dönen görüntü bağımsız bir kopyadır."""
     r = region.clamp_to(snapshot_origin)
     if r.is_empty:
-        raise ValueError(f"Bölge ekran dışında: {region}")
+        raise ValueError(t("capture.off_screen", region=region))
     sx = snapshot.width / snapshot_origin.width
     sy = snapshot.height / snapshot_origin.height
     box = (

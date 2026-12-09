@@ -20,6 +20,8 @@ import threading
 from dataclasses import dataclass
 from typing import Callable
 
+from i18n import t
+
 MODIFIERS = {"ctrl", "shift", "alt", "win"}
 _MOD_ALIASES = {"control": "ctrl", "ctl": "ctrl", "option": "alt", "super": "win", "cmd": "win", "meta": "win"}
 
@@ -46,19 +48,19 @@ class Combo:
 def parse_combo(text: str) -> Combo:
     parts = [p.strip().lower() for p in text.replace(" ", "").split("+") if p.strip()]
     if not parts:
-        raise HotkeyError("Boş kısayol")
+        raise HotkeyError(t("hotkey.empty"))
     *mods, key = parts
     mods = {_MOD_ALIASES.get(m, m) for m in mods}
     unknown = mods - MODIFIERS
     if unknown:
-        raise HotkeyError(f"Bilinmeyen değiştirici tuş: {', '.join(sorted(unknown))}")
+        raise HotkeyError(t("hotkey.unknown_mod", mods=", ".join(sorted(unknown))))
     if not mods:
-        raise HotkeyError("Kısayolda en az bir değiştirici (ctrl/alt/shift/win) olmalı")
+        raise HotkeyError(t("hotkey.need_mod"))
     valid_key = (len(key) == 1 and key.isascii() and key.isalnum()) or (
         key.startswith("f") and key[1:].isdigit() and 1 <= int(key[1:]) <= 24
     )
     if not valid_key:
-        raise HotkeyError(f"Desteklenmeyen tuş: {key!r} (a-z, 0-9 veya F1-F24 kullanın)")
+        raise HotkeyError(t("hotkey.bad_key", key=key))
     return Combo(frozenset(mods), key)
 
 
@@ -71,7 +73,7 @@ class _BaseHotkey:
         try:
             self.callback()
         except Exception as exc:  # dinleyici iş parçacığı ölmesin
-            print(f"Kısayol işleyicisinde hata: {exc}", file=sys.stderr)
+            print(t("hotkey.handler_error", error=exc), file=sys.stderr)
 
 
 class WindowsHotkey(_BaseHotkey):
@@ -116,9 +118,9 @@ class WindowsHotkey(_BaseHotkey):
         if not user32.RegisterHotKey(None, self.HOTKEY_ID, mods, self._vk()):
             err = kernel32.GetLastError()
             if err == 1409:  # ERROR_HOTKEY_ALREADY_REGISTERED
-                self._error = f"{self.combo} başka bir uygulama tarafından kullanılıyor."
+                self._error = t("hotkey.taken", combo=self.combo)
             else:
-                self._error = f"{self.combo} kaydedilemedi (Windows hata kodu {err})."
+                self._error = t("hotkey.register_failed", combo=self.combo, code=err)
             self._ready.set()
             return
 
@@ -151,7 +153,7 @@ class PynputHotkey(_BaseHotkey):
         try:
             from pynput import keyboard
         except ImportError:
-            raise HotkeyError("pynput kurulu değil: pip install -r requirements.txt") from None
+            raise HotkeyError(t("hotkey.no_pynput")) from None
 
         K = keyboard.Key
         modmap = {}
@@ -193,8 +195,7 @@ class PynputHotkey(_BaseHotkey):
             self._listener.start()
             self._listener.wait()
         except Exception as exc:
-            raise HotkeyError(f"Klavye dinleyicisi başlatılamadı: {exc} "
-                              "(Linux'ta X11 oturumu gerekir)") from exc
+            raise HotkeyError(t("hotkey.listener_failed", error=exc)) from exc
 
     def stop(self) -> None:
         if self._listener is not None:

@@ -19,13 +19,15 @@ from typing import Callable
 
 from PIL import Image, ImageDraw
 
+import i18n
 import pipeline
 from hotkey import HotkeyError, create_hotkey, parse_combo
+from i18n import t
 from pipeline import OCRError, Settings
 
 HISTORY_SIZE = 5
 MENU_PREVIEW_CHARS = 45
-LANGUAGES = [("tur+eng", "Dil: TR+EN"), ("eng", "Dil: EN")]
+OCR_LANGUAGES = ("tur+eng", "eng")
 
 
 # ---------------------------------------------------------------- geçmiş
@@ -107,7 +109,7 @@ class CaptureWorker(threading.Thread):
                 elif kind == "copy":
                     self._set_phase("notifying")
                     pipeline.deliver_text(payload, self.settings, self._interrupt,
-                                          title="Geçmişten kopyalandı")
+                                          title=t("status.history.title"))
                 elif kind == "notice":
                     title, message, level = payload
                     self._set_phase("notifying")
@@ -136,14 +138,14 @@ class CaptureWorker(threading.Thread):
             text = pipeline.image_to_text(image, self.settings)
         except OCRError as exc:
             self._set_phase("notifying")
-            pipeline.show_status_safe(title="OCR başarısız", message=str(exc), kind="error",
+            pipeline.show_status_safe(title=t("status.ocr_failed.title"), message=str(exc), kind="error",
                                       timeout_ms=8000, interrupt=self._interrupt)
             return
 
         self._set_phase("notifying")
         if not text:
-            pipeline.notify(self.settings, title="Metin bulunamadı",
-                            message="Daha geniş bir alan seçmeyi deneyin.", kind="warning",
+            pipeline.notify(self.settings, title=t("status.empty.title"),
+                            message=t("status.empty.msg"), kind="warning",
                             interrupt=self._interrupt)
             return
 
@@ -177,7 +179,7 @@ class TrayApp:
         try:
             import pystray
         except ImportError:
-            raise SystemExit("pystray kurulu değil: pip install -r requirements.txt") from None
+            raise SystemExit(t("cli.no_pystray")) from None
         self._pystray = pystray
 
         self.settings = settings
@@ -188,26 +190,35 @@ class TrayApp:
         self.icon = pystray.Icon(
             "ekran-ocr",
             icon=create_icon_image(),
-            title=f"Ekran OCR ({self.combo})",
+            title=t("tray.title", combo=self.combo),
             menu=self._build_menu(),
         )
 
     # Menü ----------------------------------------------------------------
+    # Metinler fonksiyon olarak verilir; pystray her menü güncellemesinde yeniden
+    # çağırır, böylece arayüz dili değişince menü de anında değişir.
     def _build_menu(self):
         Menu, Item = self._pystray.Menu, self._pystray.MenuItem
 
-        def lang_item(code: str, label: str):
-            return Item(label, lambda icon, item: self._set_lang(code),
+        def ocr_lang_item(code: str):
+            return Item(lambda item: t(f"tray.ocr_lang.{code}"),
+                        lambda icon, item: self._set_ocr_lang(code),
                         checked=lambda item: self.settings.lang == code, radio=True)
 
+        def ui_lang_item(code: str):
+            return Item(i18n.LANGUAGE_NAMES[code],
+                        lambda icon, item: self._set_ui_lang(code),
+                        checked=lambda item: i18n.get_language() == code, radio=True)
+
         return Menu(
-            Item(f"Alan Seç ve Metni Kopyala ({self.combo})",
+            Item(lambda item: t("tray.capture", combo=self.combo),
                  lambda icon, item: self.worker.request_capture(), default=True),
-            Item("Son kopyalananlar", Menu(self._history_items)),
+            Item(lambda item: t("tray.history"), Menu(self._history_items)),
             Menu.SEPARATOR,
-            *(lang_item(code, label) for code, label in LANGUAGES),
+            *(ocr_lang_item(code) for code in OCR_LANGUAGES),
+            Item(lambda item: t("tray.ui_lang"), Menu(*(ui_lang_item(c) for c in i18n.SUPPORTED))),
             Menu.SEPARATOR,
-            Item("Çıkış", lambda icon, item: self.quit()),
+            Item(lambda item: t("tray.quit"), lambda icon, item: self.quit()),
         )
 
     def _history_items(self):
@@ -215,18 +226,26 @@ class TrayApp:
         Item = self._pystray.MenuItem
         items = self.history.snapshot()
         if not items:
-            yield Item("(henüz yok)", None, enabled=False)
+            yield Item(t("tray.history.empty"), None, enabled=False)
             return
         for i, text in enumerate(items, start=1):
             yield Item(f"{i}. {menu_label(text)}", self._make_copy_action(text))
         yield self._pystray.Menu.SEPARATOR
-        yield Item("Geçmişi temizle", lambda icon, item: self._clear_history())
+        yield Item(t("tray.history.clear"), lambda icon, item: self._clear_history())
 
     def _make_copy_action(self, text: str):
         return lambda icon, item: self.worker.request_copy(text)
 
-    def _set_lang(self, code: str) -> None:
+    def _set_ocr_lang(self, code: str) -> None:
         self.settings.lang = code
+        self._refresh_menu()
+
+    def _set_ui_lang(self, code: str) -> None:
+        i18n.set_language(code)
+        try:
+            self.icon.title = t("tray.title", combo=self.combo)
+        except Exception:
+            pass
         self._refresh_menu()
 
     def _clear_history(self) -> None:
@@ -244,13 +263,11 @@ class TrayApp:
         self.worker.start()
         try:
             self.hotkey.start()
-            print(f"Ekran OCR çalışıyor. Kısayol: {self.combo}  (çıkış: tepsi menüsü)", file=sys.stderr)
+            print(t("tray.running", combo=self.combo), file=sys.stderr)
         except HotkeyError as exc:
-            print(f"Kısayol kaydedilemedi: {exc}", file=sys.stderr)
-            self.worker.request_notice(
-                "Kısayol kaydedilemedi",
-                f"{exc} Tepsi menüsünden yine kullanabilir ya da --hotkey ile başka bir kısayol seçebilirsiniz.",
-            )
+            print(f"{t('status.hotkey_failed.title')}: {exc}", file=sys.stderr)
+            self.worker.request_notice(t("status.hotkey_failed.title"),
+                                       t("status.hotkey_failed.msg", error=exc))
         self.icon.run()  # çıkışa kadar bloklar
 
     def quit(self) -> None:

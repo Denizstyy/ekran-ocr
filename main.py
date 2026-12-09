@@ -2,9 +2,11 @@
 
 Varsayılan: sistem tepsisinde arka planda çalışır (global kısayol + menü).
 --once: tek seferlik çalıştırma (seç -> OCR -> panoya kopyala -> çık).
+--ui-lang: arayüz dili (auto / tr / en). Varsayılan: sistem dili.
 
 Örnekler:
     python main.py                        # tepsi modu, kısayol Ctrl+Shift+X
+    python main.py --ui-lang en           # İngilizce arayüz
     python main.py --hotkey ctrl+alt+t    # farklı kısayol
     python main.py --once                 # tek seferlik
     python main.py --once --capture-only --show   # yalnızca yakala ve göster
@@ -18,34 +20,49 @@ import sys
 import time
 
 import capture
+import i18n
 import pipeline
+from i18n import t
 from ocr import DEFAULT_LANG
 from pipeline import OCRError, Settings
 
+UI_LANG_CHOICES = ("auto", *i18n.SUPPORTED)
+
+
+def _preparse_ui_lang(argv: list[str] | None) -> str:
+    """Yardım metni de doğru dilde çıksın diye --ui-lang'i asıl ayrıştırmadan önce okur."""
+    pre = argparse.ArgumentParser(add_help=False)
+    pre.add_argument("--ui-lang", choices=UI_LANG_CHOICES, default="auto")
+    known, _ = pre.parse_known_args(argv)
+    return known.ui_lang
+
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    p = argparse.ArgumentParser(description="Ekran bölgesinden OCR ile metin çıkarıp panoya kopyalar")
-    p.add_argument("--once", action="store_true", help="Tepsi yerine tek seferlik çalış")
-    p.add_argument("--hotkey", default="ctrl+shift+x", help="Tepsi modunda global kısayol (varsayılan: ctrl+shift+x)")
+    i18n.set_language(_preparse_ui_lang(argv))
 
-    g = p.add_argument_group("yakalama")
-    g.add_argument("--live", action="store_true", help="Ekranı dondurmadan canlı yarı saydam overlay kullan")
-    g.add_argument("--delay", type=float, default=0.0, help="[--once] Başlamadan önce beklenecek saniye")
-    g.add_argument("--save", metavar="DOSYA", help="[--once] Yakalanan görüntüyü kaydet")
-    g.add_argument("--show", action="store_true", help="[--once] Yakalanan görüntüyü görüntüleyicide aç")
-    g.add_argument("--capture-only", action="store_true", help="[--once] OCR yapma, yalnızca yakala")
+    p = argparse.ArgumentParser(description=t("cli.description"))
+    p.add_argument("--once", action="store_true", help=t("cli.once"))
+    p.add_argument("--hotkey", default="ctrl+shift+x", help=t("cli.hotkey"))
+    p.add_argument("--ui-lang", choices=UI_LANG_CHOICES, default="auto", help=t("cli.ui_lang"))
 
-    o = p.add_argument_group("OCR")
-    o.add_argument("--lang", default=DEFAULT_LANG, help=f"Tesseract dilleri (varsayılan: {DEFAULT_LANG})")
-    o.add_argument("--psm", type=int, default=3, help="Sayfa düzeni: 3=otomatik, 6=tek blok, 7=tek satır")
-    o.add_argument("--scale", type=float, default=2.0, help="Ön işlemede büyütme oranı (varsayılan: 2)")
-    o.add_argument("--no-invert", action="store_true", help="Koyu tema algılansa da renkleri ters çevirme")
-    o.add_argument("--keep-lines", action="store_true", help="Satır sonlarını olduğu gibi bırak")
-    o.add_argument("--debug-dir", metavar="KLASÖR", help="Ham ve ön işlenmiş görüntüleri buraya kaydet")
+    g = p.add_argument_group(t("cli.group.capture"))
+    g.add_argument("--live", action="store_true", help=t("cli.live"))
+    g.add_argument("--delay", type=float, default=0.0, help=t("cli.delay"))
+    g.add_argument("--save", metavar="FILE", help=t("cli.save"))
+    g.add_argument("--show", action="store_true", help=t("cli.show"))
+    g.add_argument("--capture-only", action="store_true", help=t("cli.capture_only"))
 
-    out = p.add_argument_group("çıktı")
-    out.add_argument("--no-copy", action="store_true", help="[--once] Panoya kopyalama")
-    out.add_argument("--no-notify", action="store_true", help="Durum penceresi gösterme")
+    o = p.add_argument_group(t("cli.group.ocr"))
+    o.add_argument("--lang", default=DEFAULT_LANG, help=t("cli.lang", default=DEFAULT_LANG))
+    o.add_argument("--psm", type=int, default=3, help=t("cli.psm"))
+    o.add_argument("--scale", type=float, default=2.0, help=t("cli.scale"))
+    o.add_argument("--no-invert", action="store_true", help=t("cli.no_invert"))
+    o.add_argument("--keep-lines", action="store_true", help=t("cli.keep_lines"))
+    o.add_argument("--debug-dir", metavar="DIR", help=t("cli.debug_dir"))
+
+    out = p.add_argument_group(t("cli.group.output"))
+    out.add_argument("--no-copy", action="store_true", help=t("cli.no_copy"))
+    out.add_argument("--no-notify", action="store_true", help=t("cli.no_notify"))
     return p.parse_args(argv)
 
 
@@ -63,13 +80,13 @@ def run_once(args: argparse.Namespace, s: Settings) -> int:
 
     image = pipeline.select_and_capture(live=s.live)
     if image is None:
-        print("Seçim iptal edildi.", file=sys.stderr)
+        print(t("cli.cancelled"), file=sys.stderr)
         return 1
 
-    print(f"Yakalandı: {image.width}x{image.height} px", file=sys.stderr)
+    print(t("cli.captured", w=image.width, h=image.height), file=sys.stderr)
     if args.save:
         image.save(args.save)
-        print(f"Kaydedildi: {args.save}", file=sys.stderr)
+        print(t("cli.saved", path=args.save), file=sys.stderr)
     if args.show:
         image.show()
     if args.capture_only:
@@ -78,21 +95,19 @@ def run_once(args: argparse.Namespace, s: Settings) -> int:
     try:
         text = pipeline.image_to_text(image, s)
     except OCRError as exc:
-        print(f"OCR hatası: {exc}", file=sys.stderr)
-        pipeline.notify(s, title="OCR başarısız", message=str(exc), kind="error", timeout_ms=8000)
+        print(t("cli.ocr_error", error=exc), file=sys.stderr)
+        pipeline.notify(s, title=t("status.ocr_failed.title"), message=str(exc), kind="error", timeout_ms=8000)
         return 2
 
     if not text:
-        print("Seçilen alanda metin bulunamadı.", file=sys.stderr)
-        pipeline.notify(s, title="Metin bulunamadı",
-                        message="Daha geniş bir alan seçmeyi veya --psm 6 / --psm 7 denemeyi düşünün.",
-                        kind="warning")
+        print(t("cli.no_text"), file=sys.stderr)
+        pipeline.notify(s, title=t("status.empty.title"), message=t("status.empty.msg"), kind="warning")
         return 3
 
     print(text)  # stdout: başka araçlara yönlendirilebilir (python main.py --once > out.txt)
 
     if args.no_copy:
-        pipeline.notify(s, title="Metin çıkarıldı", message=f"{len(text)} karakter (panoya kopyalanmadı)",
+        pipeline.notify(s, title=t("status.extracted.title"), message=t("status.extracted.msg", n=len(text)),
                         preview=text)
         return 0
     return 0 if pipeline.deliver_text(text, s) else 4
@@ -112,7 +127,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         app = TrayApp(settings, hotkey=args.hotkey)
     except HotkeyError as exc:
-        print(f"Geçersiz kısayol: {exc}", file=sys.stderr)
+        print(t("cli.bad_hotkey", error=exc), file=sys.stderr)
         return 2
     app.run()
     return 0

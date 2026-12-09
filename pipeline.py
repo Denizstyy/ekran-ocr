@@ -17,6 +17,7 @@ from PIL import Image
 
 import capture
 from clipboard import copy_with_pyperclip
+from i18n import t
 from ocr import DEFAULT_LANG, OCRError, extract_text
 from overlay import RegionSelector
 from preprocess import PreprocessOptions, preprocess
@@ -79,16 +80,17 @@ def show_status_safe(**kwargs) -> bool:
 
         return show_status(**kwargs)
     except Exception as exc:  # bildirim hatası ana işi bozmasın
-        print(f"Durum penceresi gösterilemedi: {exc}", file=sys.stderr)
+        print(t("status.window_failed", error=exc), file=sys.stderr)
         return False
 
 
-def deliver_text(text: str, s: Settings, interrupt=None, title: str = "Metin kopyalandı") -> bool:
+def deliver_text(text: str, s: Settings, interrupt=None, title: str | None = None) -> bool:
     """Metni panoya kopyalar ve bildirir. Başarılıysa True.
 
     pyperclip çalışmazsa tkinter panosuna düşer; bunun için durum penceresi
     bildirim kapalı olsa bile gösterilir (Tk örneği gerekir)."""
-    message = f"{len(text)} karakter panoya kopyalandı"
+    title = title or t("status.copied.title")
+    message = t("status.copied.msg", n=len(text))
     if copy_with_pyperclip(text):
         notify(s, title=title, message=message, preview=text, interrupt=interrupt)
         return True
@@ -96,6 +98,5 @@ def deliver_text(text: str, s: Settings, interrupt=None, title: str = "Metin kop
     copied = show_status_safe(title=title, message=message, preview=text, timeout_ms=6000,
                               tk_clipboard_text=text, interrupt=interrupt)
     if not copied:
-        print("Uyarı: metin panoya kopyalanamadı. Linux'ta xclip/xsel (X11) veya "
-              "wl-clipboard (Wayland) kurun.", file=sys.stderr)
+        print(t("clipboard.failed"), file=sys.stderr)
     return copied

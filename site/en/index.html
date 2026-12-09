@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Screen OCR — Copy any on-screen text with one shortcut</title>
+<meta name="description" content="Open-source screen OCR tool for Windows and Linux. Press Ctrl+Shift+X, select an area, and the Turkish or English text lands on your clipboard.">
+<link rel="icon" href="/img/icon.png">
+<link rel="stylesheet" href="/style.css">
+<link rel="alternate" hreflang="tr" href="https://ekran-ocr.vercel.app/">
+<link rel="alternate" hreflang="en" href="https://ekran-ocr.vercel.app/en">
+<link rel="alternate" hreflang="x-default" href="https://ekran-ocr.vercel.app/en">
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="brand" href="/en"><img src="/img/icon.png" alt="">Screen OCR</a>
+    <div class="head-right">
+      <nav>
+        <a href="#how">How it works</a>
+        <a href="#features">Features</a>
+        <a href="#install">Install</a>
+        <a href="https://github.com/Denizstyy/ekran-ocr">GitHub</a>
+      </nav>
+      <span class="lang"><a href="/" data-lang="tr" hreflang="tr">TR</a><a href="/en" aria-current="true" data-lang="en">EN</a></span>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="wrap hero">
+    <h1>Select text on screen,<br>get it on your <span class="bracket">clipboard</span>.</h1>
+    <p>Press <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>X</kbd> and drag over any area. Turkish and English text is recognised, cleaned up and ready to paste. Open source, for Windows and Linux.</p>
+    <div class="cta">
+      <a class="btn primary" href="https://github.com/Denizstyy/ekran-ocr">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        View on GitHub
+      </a>
+      <a class="btn" href="#install">Install</a>
+    </div>
+  </div>
+
+  <div class="wrap shots">
+    <figure>
+      <img src="/img/1_secim.webp" width="992" height="558" alt="Dimmed screen with three lines of text in an editor outlined by a blue selection box; a 530 × 92 size label in the corner">
+      <figcaption><b>1. Select.</b> When you press the hotkey the screen freezes and dims. Drag to draw the area; its size is shown as you go.</figcaption>
+    </figure>
+    <figure>
+      <img src="/img/2_sonuc_en.webp" width="992" height="558" alt="'Text copied — 139 characters' notification in the bottom-right corner; tray menu with the list of recent copies in the middle" loading="lazy">
+      <figcaption><b>2. Paste.</b> The text goes to your clipboard and a short notification appears. The last 5 results stay in the tray menu.</figcaption>
+    </figure>
+    <p class="note">Illustrations of the interface; the text in the notification is the app's actual OCR output of the Turkish sample.</p>
+  </div>
+
+  <section id="how">
+    <div class="wrap">
+      <h2>How it works</h2>
+      <p class="lead">It waits in the system tray: one shortcut, one drag, and the text is ready.</p>
+      <div class="steps">
+        <div class="step"><h3>Capture</h3><p>The screen freezes and you select an area. Multiple monitors and Windows scaling (125%, 150%) are supported.</p></div>
+        <div class="step"><h3>Read</h3><p>The image is upscaled, sharpened and inverted for dark themes; Tesseract reads Turkish + English.</p></div>
+        <div class="step"><h3>Copy</h3><p>Broken lines and hyphenated words are joined, and the text goes to the clipboard.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="wrap">
+      <h2>Features</h2>
+      <p class="lead">Small, few dependencies, built for one job.</p>
+      <div class="feats">
+        <div class="feat"><h3>Global hotkey</h3><p>Registered through the native API on Windows, so it doesn't leak into other apps. Change it with <code>--hotkey</code>.</p></div>
+        <div class="feat"><h3>Turkish characters</h3><p>ç, ğ, ı, İ, ö, ş, ü and â are recognised correctly and reach the clipboard Unicode-normalised.</p></div>
+        <div class="feat"><h3>Smart text cleanup</h3><p>Line breaks inside paragraphs are joined; list items and paragraph spacing are kept.</p></div>
+        <div class="feat"><h3>Dark theme support</h3><p>Light-on-dark text is detected automatically and inverted before OCR.</p></div>
+        <div class="feat"><h3>Last 5 results</h3><p>Copy earlier results back to the clipboard with one click from the tray menu.</p></div>
+        <div class="feat"><h3>Turkish or English interface</h3><p>Menus and notifications follow your system language; switch any time from the tray menu or with <code>--ui-lang</code>.</p></div>
+      </div>
+      <div class="stat">
+        <div class="num">0.69 <small>error</small></div>
+        <div class="arrow">→</div>
+        <div class="num good">0.08 <small>error</small></div>
+        <p>Effect of preprocessing: total character error over 32 samples (10–14 px text, light/dark themes, two fonts), Tesseract without vs. with preprocessing.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="install">
+    <div class="wrap">
+      <h2>Install</h2>
+      <p class="lead">Requires Python 3.10+ and Tesseract OCR.</p>
+      <div class="tabs" role="tablist">
+        <button role="tab" aria-selected="true" aria-controls="win" id="t-win">Windows</button>
+        <button role="tab" aria-selected="false" aria-controls="lin" id="t-lin">Linux</button>
+      </div>
+      <div class="panel" id="win" role="tabpanel" aria-labelledby="t-win">
+        <ol>
+          <li><b>Install Tesseract.</b> Download the UB Mannheim installer; for Turkish OCR, tick <i>Additional language data → Turkish</i> during setup. <a href="https://github.com/UB-Mannheim/tesseract/wiki">Download page</a></li>
+          <li><b>Get the project and install dependencies.</b>
+<pre>git clone https://github.com/Denizstyy/ekran-ocr.git
+cd ekran-ocr
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt</pre></li>
+          <li><b>Start it.</b> It sits in the tray without a console window:
+<pre>pythonw main.py --ui-lang en</pre></li>
+        </ol>
+      </div>
+      <div class="panel" id="lin" role="tabpanel" aria-labelledby="t-lin" hidden>
+        <ol>
+          <li><b>Install system packages</b> (Debian/Ubuntu):
+<pre>sudo apt install tesseract-ocr tesseract-ocr-tur tesseract-ocr-eng \
+                 python3-tk xclip python3-gi gir1.2-ayatanaappindicator3-0.1</pre></li>
+          <li><b>Get the project and install dependencies.</b>
+<pre>git clone https://github.com/Denizstyy/ekran-ocr.git
+cd ekran-ocr
+python3 -m venv --system-site-packages .venv   <span class="c"># for python3-gi</span>
+source .venv/bin/activate
+pip install -r requirements.txt</pre></li>
+          <li><b>Start it.</b> Requires an X11 session:
+<pre>python3 main.py --ui-lang en</pre></li>
+        </ol>
+      </div>
+
+      <h2 style="margin-top:48px">Usage</h2>
+      <p class="lead">Drag on the selection screen; <kbd>Esc</kbd> or right-click cancels.</p>
+      <table>
+        <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>python main.py</code></td><td>Tray mode, hotkey <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>X</kbd></td></tr>
+          <tr><td><code>--ui-lang en</code></td><td>Interface language: <code>auto</code>, <code>tr</code> or <code>en</code> (default: system language)</td></tr>
+          <tr><td><code>--hotkey ctrl+alt+t</code></td><td>A different global hotkey</td></tr>
+          <tr><td><code>--once</code></td><td>One-shot: select, copy, exit</td></tr>
+          <tr><td><code>--psm 6</code> / <code>--psm 7</code></td><td>More accurate reading for a single block / single line</td></tr>
+          <tr><td><code>--keep-lines</code></td><td>Don't join lines (for code, tables, lists)</td></tr>
+          <tr><td><code>--lang eng</code></td><td>OCR languages (default <code>tur+eng</code>)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Platform support</h2>
+      <p class="lead">Windows and Linux come first.</p>
+      <div class="platforms">
+        <div class="plat"><h3>Windows <span class="badge full">Full</span></h3>
+          <ul><li>Tray, hotkey, notifications</li><li>DPI scaling and multiple monitors</li></ul></div>
+        <div class="plat"><h3>Linux <span class="badge part">X11</span></h3>
+          <ul><li>Fully works in an Xorg session</li><li>Wayland is not supported</li><li>GNOME needs the AppIndicator extension</li></ul></div>
+        <div class="plat"><h3>macOS <span class="badge part">Partial</span></h3>
+          <ul><li><code>--once</code> mode only</li><li>Tray mode is not supported</li></ul></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Screen OCR · Python, Tesseract, tkinter, pystray</span>
+    <a href="https://github.com/Denizstyy/ekran-ocr">github.com/Denizstyy/ekran-ocr</a>
+  </div>
+</footer>
+
+<script>
+  const tabs = document.querySelectorAll('[role="tab"]');
+  tabs.forEach(tab => tab.addEventListener('click', () => {
+    tabs.forEach(t => {
+      const on = t === tab;
+      t.setAttribute('aria-selected', on);
+      document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+    });
+  }));
+  // Show the Linux tab first for Linux visitors
+  if (/Linux/.test(navigator.userAgent) && !/Android/.test(navigator.userAgent)) {
+    document.getElementById('t-lin').click();
+  }
+  // Remember the language choice
+  document.querySelectorAll('.lang a').forEach(a => a.addEventListener('click', () => {
+    try { localStorage.setItem('lang', a.dataset.lang); } catch (e) {}
+  }));
+</script>
+</body>
+</html>

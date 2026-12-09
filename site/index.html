@@ -5,144 +5,35 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ekran OCR — Ekrandaki metni tek kısayolla kopyalayın</title>
 <meta name="description" content="Windows ve Linux için açık kaynak ekran OCR aracı. Ctrl+Shift+X ile alan seçin, Türkçe ve İngilizce metin panoya kopyalansın.">
-<link rel="icon" href="img/icon.png">
-<style>
-  :root {
-    --bg: #0f1216; --panel: #171b21; --line: #262c35; --fg: #e8eaed; --muted: #9aa0a6;
-    --accent: #00a2ff; --ok: #2e9e5b;
-    --mono: ui-monospace, "SF Mono", Consolas, "DejaVu Sans Mono", monospace;
-  }
-  * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
-  body {
-    margin: 0; background: var(--bg); color: var(--fg); line-height: 1.6;
-    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
-  }
-  a { color: var(--accent); text-decoration: none; }
-  a:hover { text-decoration: underline; }
-  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
-
-  header { border-bottom: 1px solid var(--line); }
-  header .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
-  .brand { display: flex; align-items: center; gap: 10px; color: var(--fg); font-weight: 700; }
-  .brand img { width: 28px; height: 28px; }
-  nav a { color: var(--muted); margin-left: 22px; font-size: 15px; }
-  nav a:hover { color: var(--fg); text-decoration: none; }
-
-  .hero { padding: 72px 0 40px; text-align: center; }
-  .hero h1 { font-size: clamp(32px, 5.5vw, 54px); line-height: 1.12; margin: 0 0 18px; letter-spacing: -0.02em; }
-  .bracket { position: relative; display: inline-block; padding: 0 .18em; }
-  .bracket::before, .bracket::after {
-    content: ""; position: absolute; width: .32em; height: .32em; border: 3px solid var(--accent);
-  }
-  .bracket::before { left: -.05em; top: -.02em; border-right: 0; border-bottom: 0; }
-  .bracket::after { right: -.05em; bottom: -.02em; border-left: 0; border-top: 0; }
-  .hero p { color: var(--muted); font-size: 19px; max-width: 640px; margin: 0 auto 30px; }
-  kbd {
-    font-family: var(--mono); font-size: .85em; padding: 2px 7px; border-radius: 6px;
-    background: #222831; border: 1px solid #343b46; border-bottom-width: 3px; color: var(--fg);
-  }
-  .cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
-  .btn {
-    display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border-radius: 10px;
-    font-weight: 600; font-size: 15px; border: 1px solid var(--line); color: var(--fg); background: var(--panel);
-  }
-  .btn:hover { text-decoration: none; border-color: #3a424e; }
-  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-  .btn.primary:hover { filter: brightness(1.08); }
-  .btn svg { width: 18px; height: 18px; fill: currentColor; }
-
-  .shots { padding: 32px 0 16px; display: grid; gap: 22px; }
-  figure { margin: 0; }
-  figure img {
-    width: 100%; height: auto; display: block; border-radius: 12px; border: 1px solid var(--line);
-    box-shadow: 0 24px 60px -24px rgba(0, 0, 0, .7);
-  }
-  figcaption { color: var(--muted); font-size: 14px; margin-top: 10px; }
-  figcaption b { color: var(--fg); font-weight: 600; }
-  .note { color: #6f7680; font-size: 13px; text-align: center; margin: 4px 0 0; }
-
-  section { padding: 64px 0; border-top: 1px solid var(--line); }
-  h2 { font-size: 28px; margin: 0 0 8px; letter-spacing: -0.01em; }
-  .lead { color: var(--muted); margin: 0 0 32px; }
-
-  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; counter-reset: s; }
-  .step { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 22px; }
-  .step::before {
-    counter-increment: s; content: counter(s); display: grid; place-items: center;
-    width: 30px; height: 30px; border-radius: 8px; background: rgba(0, 162, 255, .14); color: var(--accent);
-    font-weight: 700; margin-bottom: 12px;
-  }
-  .step h3, .feat h3 { margin: 0 0 6px; font-size: 17px; }
-  .step p, .feat p { margin: 0; color: var(--muted); font-size: 15px; }
-
-  .feats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; background: var(--line);
-           border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
-  .feat { background: var(--bg); padding: 24px; }
-
-  .stat { display: flex; gap: 28px; align-items: center; flex-wrap: wrap; background: var(--panel);
-          border: 1px solid var(--line); border-radius: 12px; padding: 22px 24px; margin-top: 18px; }
-  .stat .num { font-size: 34px; font-weight: 700; font-variant-numeric: tabular-nums; }
-  .stat .num small { font-size: 15px; color: var(--muted); font-weight: 500; }
-  .stat .arrow { color: var(--muted); font-size: 22px; }
-  .stat .good { color: var(--ok); }
-  .stat p { margin: 0; color: var(--muted); font-size: 14px; flex: 1 1 260px; }
-
-  .tabs { display: flex; gap: 6px; margin-bottom: -1px; }
-  .tabs button {
-    font: inherit; font-size: 14px; font-weight: 600; color: var(--muted); background: transparent;
-    border: 1px solid transparent; border-bottom: 0; padding: 9px 16px; border-radius: 10px 10px 0 0; cursor: pointer;
-  }
-  .tabs button[aria-selected="true"] { color: var(--fg); background: var(--panel); border-color: var(--line); }
-  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 0 12px 12px 12px; padding: 22px 24px; }
-  .panel[hidden] { display: none; }
-  .panel ol { margin: 0; padding-left: 20px; }
-  .panel li { margin-bottom: 14px; }
-  .panel li:last-child { margin-bottom: 0; }
-  pre {
-    margin: 8px 0 0; padding: 14px 16px; background: #0b0e12; border: 1px solid var(--line); border-radius: 8px;
-    overflow-x: auto; font: 13.5px/1.6 var(--mono); color: #cfd8e3;
-  }
-  code { font-family: var(--mono); font-size: .9em; }
-  :not(pre) > code { background: #1e242c; padding: 1px 6px; border-radius: 5px; }
-  pre .c { color: #6f7680; }
-
-  table { width: 100%; border-collapse: collapse; font-size: 15px; }
-  th, td { text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
-  th { color: var(--muted); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; }
-  td:first-child { white-space: nowrap; }
-
-  .platforms { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
-  .plat { border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
-  .plat h3 { margin: 0 0 8px; font-size: 16px; display: flex; align-items: center; gap: 8px; }
-  .badge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px; text-transform: uppercase; letter-spacing: .05em; }
-  .badge.full { background: rgba(46, 158, 91, .16); color: #4cc27f; }
-  .badge.part { background: rgba(217, 154, 30, .16); color: #e4ac3c; }
-  .plat ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: 14px; }
-
-  footer { border-top: 1px solid var(--line); padding: 28px 0 40px; color: #6f7680; font-size: 14px; }
-  footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-
-  @media (max-width: 760px) {
-    nav { display: none; }
-    .hero { padding-top: 48px; }
-    .steps, .feats, .platforms { grid-template-columns: 1fr; }
-    section { padding: 48px 0; }
-    td:first-child { white-space: normal; }
-  }
-</style>
+<link rel="icon" href="/img/icon.png">
+<link rel="stylesheet" href="/style.css">
+<link rel="alternate" hreflang="tr" href="https://ekran-ocr.vercel.app/">
+<link rel="alternate" hreflang="en" href="https://ekran-ocr.vercel.app/en">
+<link rel="alternate" hreflang="x-default" href="https://ekran-ocr.vercel.app/en">
+<script>
+  // Daha önce dil seçilmediyse ve tarayıcı dili Türkçe değilse İngilizce sayfaya git
+  (function () {
+    try {
+      var c = localStorage.getItem("lang");
+      if (c === "en" || (!c && !/^tr\b/i.test(navigator.language || ""))) location.replace("/en");
+    } catch (e) {}
+  })();
+</script>
 </head>
 <body>
 
 <header>
   <div class="wrap">
-    <a class="brand" href="#"><img src="img/icon.png" alt="">Ekran OCR</a>
-    <nav>
-      <a href="#nasil">Nasıl çalışır</a>
-      <a href="#ozellikler">Özellikler</a>
-      <a href="#kurulum">Kurulum</a>
-      <a href="https://github.com/Denizstyy/ekran-ocr">GitHub</a>
-    </nav>
+    <a class="brand" href="#"><img src="/img/icon.png" alt="">Ekran OCR</a>
+    <div class="head-right">
+      <nav>
+        <a href="#nasil">Nasıl çalışır</a>
+        <a href="#ozellikler">Özellikler</a>
+        <a href="#kurulum">Kurulum</a>
+        <a href="https://github.com/Denizstyy/ekran-ocr">GitHub</a>
+      </nav>
+      <span class="lang"><a href="/" aria-current="true" data-lang="tr">TR</a><a href="/en" data-lang="en" hreflang="en">EN</a></span>
+    </div>
   </div>
 </header>
 
@@ -161,11 +52,11 @@
 
   <div class="wrap shots">
     <figure>
-      <img src="img/1_secim.webp" width="992" height="558" alt="Ekran kararmış, metin düzenleyicide üç satır mavi bir seçim çerçevesiyle işaretlenmiş; köşede 530 × 92 boyut etiketi">
+      <img src="/img/1_secim.webp" width="992" height="558" alt="Ekran kararmış, metin düzenleyicide üç satır mavi bir seçim çerçevesiyle işaretlenmiş; köşede 530 × 92 boyut etiketi">
       <figcaption><b>1. Seçin.</b> Kısayola basınca ekran donar ve kararır. Sürükleyerek alanı çizersiniz; boyut anlık gösterilir.</figcaption>
     </figure>
     <figure>
-      <img src="img/2_sonuc.webp" width="992" height="558" alt="Sağ altta 'Metin kopyalandı — 139 karakter' bildirimi; ortada tepsi menüsü ve son kopyalanan metinlerin listesi" loading="lazy">
+      <img src="/img/2_sonuc.webp" width="992" height="558" alt="Sağ altta 'Metin kopyalandı — 139 karakter' bildirimi; ortada tepsi menüsü ve son kopyalanan metinlerin listesi" loading="lazy">
       <figcaption><b>2. Yapıştırın.</b> Metin panoya kopyalanır, sağ altta kısa bir bildirim çıkar. Son 5 metin tepsi menüsünde durur.</figcaption>
     </figure>
     <p class="note">Görseller arayüzün temsili çizimidir; bildirimdeki metin uygulamanın gerçek OCR çıktısıdır.</p>
@@ -293,6 +184,10 @@ pip install -r requirements.txt</pre></li>
   if (/Linux/.test(navigator.userAgent) && !/Android/.test(navigator.userAgent)) {
     document.getElementById('t-lin').click();
   }
+  // Dil seçimini hatırla
+  document.querySelectorAll('.lang a').forEach(a => a.addEventListener('click', () => {
+    try { localStorage.setItem('lang', a.dataset.lang); } catch (e) {}
+  }));
 </script>
 </body>
 </html>

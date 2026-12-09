@@ -1,5 +1,7 @@
 # Ekran Görüntüsü ve OCR Metin Çıkarıcı
 
+**Türkçe** · [English](README.en.md) · [Web sitesi](https://ekran-ocr.vercel.app)
+
 Sistem tepsisinde arka planda çalışır. **Ctrl+Shift+X** ile ekranda bir alan seçersiniz; uygulama alandaki metni (Türkçe + İngilizce) okur, temizler, panoya kopyalar ve küçük bir bildirim gösterir. Son 5 metin tepsi menüsünden tekrar kopyalanabilir.
 
 ## Yapı
@@ -7,6 +9,7 @@ Sistem tepsisinde arka planda çalışır. **Ctrl+Shift+X** ile ekranda bir alan
 ```
 ekran-ocr/
 ├── main.py           # Giriş noktası: tepsi modu (varsayılan) veya --once
+├── i18n.py           # Arayüz metinleri (Türkçe / English)
 ├── tray_app.py       # pystray simgesi/menüsü, geçmiş, worker iş parçacığı
 ├── hotkey.py         # Global kısayol (Windows: RegisterHotKey, Linux: pynput)
 ├── pipeline.py       # Yakala -> OCR -> temizle -> panoya kopyala akışı
@@ -17,6 +20,7 @@ ekran-ocr/
 ├── text_cleaner.py   # Boşluk / bozuk satır sonu temizliği
 ├── clipboard.py      # pyperclip + tkinter yedeği
 ├── status_window.py  # Sağ altta kendiliğinden kapanan durum penceresi
+├── site/             # Tanıtım sitesi (Vercel)
 └── requirements.txt
 ```
 
@@ -49,11 +53,12 @@ Linux'ta `--system-site-packages` seçeneği, apt ile kurulan `python3-gi` paket
 ```bash
 python main.py                       # tepsi modu (Windows'ta konsolsuz: pythonw main.py)
 python main.py --hotkey ctrl+alt+t   # farklı kısayol
+python main.py --ui-lang en          # İngilizce arayüz (varsayılan: sistem dili)
 python main.py --once                # tek seferlik: seç -> kopyala -> çık
 python main.py --once --debug-dir debug   # ham ve ön işlenmiş görüntüleri kaydet
 ```
 
-**Tepsi menüsü:** Alan Seç ve Metni Kopyala · Son kopyalananlar (son 5) · Dil: TR+EN / EN · Çıkış
+**Tepsi menüsü:** Alan Seç ve Metni Kopyala · Son kopyalananlar (son 5) · OCR dili: TR+EN / EN · Arayüz dili: Türkçe / English · Çıkış
 Windows'ta simgeye sol tıklamak da seçimi başlatır.
 
 **Seçim ekranı:** sol tık + sürükle ile seçin · `Esc` / sağ tık ile iptal edin.
@@ -61,6 +66,8 @@ Windows'ta simgeye sol tıklamak da seçimi başlatır.
 **İpuçları:**
 - Tek satır ya da küçük alanlarda `--psm 7` veya `--psm 6` daha iyi sonuç verebilir.
 - Kod, tablo ya da liste kopyalarken `--keep-lines` satırların birleştirilmesini engeller.
+
+**Arayüz dili:** Menüler, bildirimler ve hata mesajları Türkçe ya da İngilizce olabilir. Sistem dili Türkçeyse Türkçe, değilse İngilizce açılır; tepsi menüsünden ya da `--ui-lang` ile değiştirilebilir. OCR dili bundan bağımsızdır.
 
 ## Platform notları
 

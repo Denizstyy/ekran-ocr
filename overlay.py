@@ -17,6 +17,7 @@ import tkinter as tk
 from PIL import Image, ImageEnhance, ImageTk
 
 from capture import Region
+from i18n import t
 
 MIN_SIZE = 4  # Bundan küçük seçimler yanlış tıklama sayılır
 SELECTION_COLOR = "#00A2FF"
@@ -35,7 +36,7 @@ class RegionSelector:
         self._result: Region | None = None
 
         self.root = tk.Tk()
-        self.root.title("Bölge seç")
+        self.root.title("Ekran OCR")
         self.root.overrideredirect(True)  # Çerçevesiz, tüm monitörleri kaplayabilsin
         # Not: negatif konumlar için "+-1920" biçimi gerekir; "-1920" sağ kenara göre olurdu
         self.root.geometry(f"{screen.width}x{screen.height}+{screen.left}+{screen.top}")
@@ -89,7 +90,7 @@ class RegionSelector:
         self.canvas.create_text(
             self.screen.width // 2,
             40,
-            text="Sürükleyerek alan seçin  •  Esc / sağ tık: iptal",
+            text=t("overlay.hint"),
             fill="white",
             font=("Segoe UI", 14, "bold"),
             tags="hint",

@@ -9,6 +9,7 @@ from __future__ import annotations
 import tkinter as tk
 
 from clipboard import copy_with_tk
+from i18n import t
 
 STYLES = {
     "success": ("✓", "#2E9E5B"),
@@ -53,8 +54,8 @@ def show_status(
             copy_with_tk(root, tk_clipboard_text)
             copied = True
         except tk.TclError:
-            kind, title = "error", "Panoya kopyalanamadı"
-            message = "Metni aşağıdan görebilir ya da konsol çıktısından alabilirsiniz."
+            kind, title = "error", t("status.copy_failed.title")
+            message = t("status.copy_failed.msg")
 
     icon, accent = STYLES.get(kind, STYLES["success"])
 
