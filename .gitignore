@@ -6,3 +6,5 @@ debug/
 *.png
 !site/img/*.png
 .DS_Store
+.pytest_cache/
+.superpowers/
