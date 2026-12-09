@@ -19,11 +19,13 @@ from typing import Callable
 
 from PIL import Image, ImageDraw
 
+import gnome_shortcut
 import i18n
 import pipeline
 from hotkey import HotkeyError, create_hotkey, parse_combo
 from i18n import t
 from pipeline import OCRError, Settings
+from platform_info import is_gnome, is_wayland
 
 HISTORY_SIZE = 5
 MENU_PREVIEW_CHARS = 45
@@ -268,7 +270,19 @@ class TrayApp:
             print(f"{t('status.hotkey_failed.title')}: {exc}", file=sys.stderr)
             self.worker.request_notice(t("status.hotkey_failed.title"),
                                        t("status.hotkey_failed.msg", error=exc))
+        self._remind_gnome_shortcut()
         self.icon.run()  # çıkışa kadar bloklar
+
+    def _remind_gnome_shortcut(self) -> None:
+        """Wayland/GNOME'da kısayol GNOME ayarlarında tanımlı değilse kullanıcıyı uyarır."""
+        if not (is_wayland() and is_gnome()):
+            return
+        try:
+            installed = gnome_shortcut.is_installed()
+        except Exception:
+            return  # gsettings yoksa/bozuksa sessiz geç; uygulama yine de çalışır
+        if not installed:
+            self.worker.request_notice(t("gnome.reminder.title"), t("gnome.reminder.msg"))
 
     def quit(self) -> None:
         try:

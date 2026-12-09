@@ -16,15 +16,18 @@ Varsayılan: sistem tepsisinde arka planda çalışır (global kısayol + menü)
 from __future__ import annotations
 
 import argparse
+import subprocess
 import sys
 import time
 
 import capture
+import gnome_shortcut
 import i18n
 import pipeline
 from i18n import t
 from ocr import DEFAULT_LANG
 from pipeline import OCRError, Settings
+from trigger import send_trigger
 
 UI_LANG_CHOICES = ("auto", *i18n.SUPPORTED)
 
@@ -44,6 +47,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--once", action="store_true", help=t("cli.once"))
     p.add_argument("--hotkey", default="ctrl+shift+x", help=t("cli.hotkey"))
     p.add_argument("--ui-lang", choices=UI_LANG_CHOICES, default="auto", help=t("cli.ui_lang"))
+    p.add_argument("--trigger", action="store_true", help=t("cli.trigger"))
+    p.add_argument("--install-gnome-shortcut", action="store_true", help=t("cli.install_gnome"))
+    p.add_argument("--uninstall-gnome-shortcut", action="store_true", help=t("cli.uninstall_gnome"))
 
     g = p.add_argument_group(t("cli.group.capture"))
     g.add_argument("--live", action="store_true", help=t("cli.live"))
@@ -113,10 +119,38 @@ def run_once(args: argparse.Namespace, s: Settings) -> int:
     return 0 if pipeline.deliver_text(text, s) else 4
 
 
+def manage_gnome_shortcut(args: argparse.Namespace) -> int:
+    from hotkey import HotkeyError, parse_combo
+
+    try:
+        if args.uninstall_gnome_shortcut:
+            gnome_shortcut.uninstall()
+            print(t("gnome.removed"), file=sys.stderr)
+            return 0
+        combo = parse_combo(args.hotkey)
+        gnome_shortcut.install(combo)
+        print(t("gnome.installed", combo=combo), file=sys.stderr)
+        return 0
+    except HotkeyError as exc:
+        print(t("cli.bad_hotkey", error=exc), file=sys.stderr)
+        return 2
+    except (OSError, subprocess.CalledProcessError) as exc:
+        print(t("gnome.failed", error=exc), file=sys.stderr)
+        return 6
+
+
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     capture.enable_dpi_awareness()  # Tk penceresi açılmadan önce olmalı
     settings = settings_from_args(args)
+
+    if args.install_gnome_shortcut or args.uninstall_gnome_shortcut:
+        return manage_gnome_shortcut(args)
+
+    if args.trigger:
+        if send_trigger():  # tepsi uygulaması açık: seçimi o başlatır
+            return 0
+        return run_once(args, settings)
 
     if args.once:
         return run_once(args, settings)

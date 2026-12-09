@@ -116,6 +116,26 @@ STRINGS: dict[str, dict[str, str]] = {
     },
     "cli.once": {"tr": "Tepsi yerine tek seferlik çalış", "en": "Run once instead of staying in the tray"},
     "cli.hotkey": {"tr": "Tepsi modunda global kısayol (varsayılan: ctrl+shift+x)", "en": "Global hotkey in tray mode (default: ctrl+shift+x)"},
+    "cli.trigger": {
+        "tr": "Çalışan uygulamada seçimi başlat (uygulama kapalıysa tek seferlik çalışır); Wayland kısayolu bunu çağırır",
+        "en": "Start a selection in the running app (runs once if it is not running); the Wayland shortcut calls this",
+    },
+    "cli.install_gnome": {
+        "tr": "GNOME'a --hotkey kısayolunu ekle (Wayland için) ve çık",
+        "en": "Add the --hotkey shortcut to GNOME (for Wayland) and exit",
+    },
+    "cli.uninstall_gnome": {"tr": "GNOME kısayolunu kaldır ve çık", "en": "Remove the GNOME shortcut and exit"},
+    "gnome.installed": {
+        "tr": "GNOME kısayolu kuruldu: {combo}. Uygulamayı tepsi modunda başlatıp kısayola basabilirsiniz.",
+        "en": "GNOME shortcut installed: {combo}. Start the app in tray mode and press the shortcut.",
+    },
+    "gnome.removed": {"tr": "GNOME kısayolu kaldırıldı.", "en": "GNOME shortcut removed."},
+    "gnome.failed": {"tr": "GNOME kısayolu değiştirilemedi: {error}", "en": "Could not change the GNOME shortcut: {error}"},
+    "gnome.reminder.title": {"tr": "Kısayol kurulu değil", "en": "Shortcut not installed"},
+    "gnome.reminder.msg": {
+        "tr": "Wayland'de kısayol GNOME ayarlarından gelir. Bir kez çalıştırın: python main.py --install-gnome-shortcut",
+        "en": "On Wayland the shortcut comes from GNOME settings. Run once: python main.py --install-gnome-shortcut",
+    },
     "cli.ui_lang": {"tr": "Arayüz dili: auto, tr, en (varsayılan: auto)", "en": "Interface language: auto, tr, en (default: auto)"},
     "cli.group.capture": {"tr": "yakalama", "en": "capture"},
     "cli.group.ocr": {"tr": "OCR", "en": "OCR"},
