@@ -42,7 +42,7 @@ ekran-ocr/
 - **Linux (Debian/Ubuntu):**
   ```bash
   sudo apt install tesseract-ocr tesseract-ocr-tur tesseract-ocr-eng \
-                   python3-tk python3-evdev xclip wl-clipboard python3-gi gir1.2-ayatanaappindicator3-0.1
+                   python3-tk python3-pil.imagetk python3-evdev xclip wl-clipboard python3-gi gir1.2-ayatanaappindicator3-0.1
   ```
 
 ### 2. Python paketleri
