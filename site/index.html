@@ -120,14 +120,17 @@ pip install -r requirements.txt</pre></li>
         <ol>
           <li><b>Sistem paketlerini kurun</b> (Debian/Ubuntu):
 <pre>sudo apt install tesseract-ocr tesseract-ocr-tur tesseract-ocr-eng \
-                 python3-tk xclip python3-gi gir1.2-ayatanaappindicator3-0.1</pre></li>
+                 python3-tk python3-pil.imagetk python3-evdev xclip wl-clipboard \
+                 python3-gi gir1.2-ayatanaappindicator3-0.1</pre></li>
           <li><b>Projeyi indirin ve bağımlılıkları kurun.</b>
 <pre>git clone https://github.com/Denizstyy/ekran-ocr.git
 cd ekran-ocr
 python3 -m venv --system-site-packages .venv   <span class="c"># python3-gi için</span>
 source .venv/bin/activate
 pip install -r requirements.txt</pre></li>
-          <li><b>Başlatın.</b> X11 oturumu gerekir:
+          <li><b>Wayland kullanıyorsanız (GNOME)</b> bir kez kısayolu ve ekran görüntüsü iznini kurun. Ubuntu'nun varsayılan oturumu Wayland'dir; X11'de bu adımı atlayın.
+<pre>python3 main.py --install-gnome-shortcut   <span class="c"># geri almak için: --uninstall-gnome-shortcut</span></pre></li>
+          <li><b>Başlatın.</b>
 <pre>python3 main.py</pre></li>
         </ol>
       </div>
@@ -140,6 +143,7 @@ pip install -r requirements.txt</pre></li>
           <tr><td><code>python main.py</code></td><td>Tepsi modu, kısayol <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>X</kbd></td></tr>
           <tr><td><code>--hotkey ctrl+alt+t</code></td><td>Farklı bir global kısayol</td></tr>
           <tr><td><code>--once</code></td><td>Tek seferlik: seç, kopyala, çık</td></tr>
+          <tr><td><code>--install-gnome-shortcut</code></td><td>Wayland/GNOME: kısayolu GNOME ayarlarına ekler ve ekran görüntüsü izni verir</td></tr>
           <tr><td><code>--psm 6</code> / <code>--psm 7</code></td><td>Tek blok / tek satır seçimlerde daha isabetli okuma</td></tr>
           <tr><td><code>--keep-lines</code></td><td>Satırları birleştirme (kod, tablo, liste için)</td></tr>
           <tr><td><code>--lang eng</code></td><td>OCR dilleri (varsayılan <code>tur+eng</code>)</td></tr>
@@ -155,8 +159,8 @@ pip install -r requirements.txt</pre></li>
       <div class="platforms">
         <div class="plat"><h3>Windows <span class="badge full">Tam</span></h3>
           <ul><li>Tepsi, kısayol, bildirim</li><li>DPI ölçekleme ve çoklu monitör</li></ul></div>
-        <div class="plat"><h3>Linux <span class="badge part">X11</span></h3>
-          <ul><li>Xorg oturumunda tam çalışır</li><li>Wayland desteklenmez</li><li>GNOME'da AppIndicator eklentisi gerekir</li></ul></div>
+        <div class="plat"><h3>Linux <span class="badge full">X11 + Wayland</span></h3>
+          <ul><li>Xorg oturumunda ek ayar gerekmez</li><li>Wayland (GNOME): tek komutla kısayol ve izin kurulumu</li><li>Diğer Wayland masaüstleri: kısayolu <code>main.py --trigger</code> komutuna elle bağlayın</li></ul></div>
         <div class="plat"><h3>macOS <span class="badge part">Kısmi</span></h3>
           <ul><li>Yalnızca <code>--once</code> modu</li><li>Tepsi modu desteklenmez</li></ul></div>
       </div>
