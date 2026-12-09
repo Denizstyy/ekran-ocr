@@ -26,6 +26,7 @@ from hotkey import HotkeyError, create_hotkey, parse_combo
 from i18n import t
 from pipeline import CaptureError, OCRError, Settings
 from platform_info import is_gnome, is_wayland
+from trigger import AlreadyRunning
 
 HISTORY_SIZE = 5
 MENU_PREVIEW_CHARS = 45
@@ -267,17 +268,24 @@ class TrayApp:
             pass  # bazı arka uçlar menü güncellemeyi desteklemez; bir sonraki açılışta güncel
 
     # Yaşam döngüsü -------------------------------------------------------
-    def run(self) -> None:
+    def run(self) -> int:
+        """Çıkışa kadar çalışır; başka bir kopya zaten açıksa hemen 1 döndürür."""
         self.worker.start()
         try:
             self.hotkey.start()
             print(t("tray.running", combo=self.combo), file=sys.stderr)
+        except AlreadyRunning as exc:
+            # İkinci bir tepsi simgesi işe yaramaz: kısayol ilk kopyaya gider
+            print(exc, file=sys.stderr)
+            self.worker.stop()
+            return 1
         except HotkeyError as exc:
             print(f"{t('status.hotkey_failed.title')}: {exc}", file=sys.stderr)
             self.worker.request_notice(t("status.hotkey_failed.title"),
                                        t("status.hotkey_failed.msg", error=exc))
         self._remind_gnome_shortcut()
         self.icon.run()  # çıkışa kadar bloklar
+        return 0
 
     def _remind_gnome_shortcut(self) -> None:
         """Wayland/GNOME'da kısayol GNOME ayarlarında tanımlı değilse kullanıcıyı uyarır."""

@@ -25,6 +25,10 @@ MESSAGE = b"capture"
 _POLL_S = 0.5  # stop() isteğinin fark edilme süresi
 
 
+class AlreadyRunning(HotkeyError):
+    """Başka bir Ekran OCR kopyası soketi dinliyor."""
+
+
 def socket_path() -> Path:
     runtime = os.environ.get("XDG_RUNTIME_DIR")
     if runtime:
@@ -91,7 +95,7 @@ class SocketTrigger(_BaseHotkey):
         if not stat.S_ISSOCK(st.st_mode):  # soket değilse dokunma
             raise HotkeyError(t("trigger.bind_failed", error=f"{self.path} exists"))
         if _is_listening(self.path):
-            raise HotkeyError(t("trigger.already_running"))
+            raise AlreadyRunning(t("trigger.already_running"))
         self.path.unlink()  # önceki çökmeden kalan bayat soket
 
     def _run(self) -> None:

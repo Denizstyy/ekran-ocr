@@ -173,8 +173,7 @@ def main(argv: list[str] | None = None) -> int:
     except HotkeyError as exc:
         print(t("cli.bad_hotkey", error=exc), file=sys.stderr)
         return 2
-    app.run()
-    return 0
+    return app.run()
 
 
 if __name__ == "__main__":
